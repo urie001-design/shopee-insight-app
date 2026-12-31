@@ -1,157 +1,174 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#ea580c">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shopee Insight Dashboard</title>
+  <title>Shopee Insight - Dashboard Affiliator & Riset Seller</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ea580c" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-
+<body class="min-h-screen bg-slate-950 text-slate-100">
   <!-- Header -->
-  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-20 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-lg bg-orange-600 flex items-center justify-center font-bold text-white">SI</div>
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-600 font-bold text-white">
+          SI
+        </div>
         <div>
           <h1 class="text-lg font-bold leading-tight">Shopee Insight</h1>
-          <p class="text-xs text-slate-400">Dashboard Affiliator &amp; Riset Seller</p>
+          <p class="text-xs text-slate-400">Dashboard Affiliator & Riset Seller</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="refreshBtn" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-orange-600 hover:bg-orange-500 transition">
-          Muat Ulang Data
-        </button>
-      </div>
+      <button
+        id="refreshBtn"
+        type="button"
+        class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-500 disabled:opacity-50"
+      >
+        Muat Ulang Data
+      </button>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
+  <main class="mx-auto max-w-7xl px-4 py-6">
     <!-- Status Banner -->
-    <div id="statusBanner" class="hidden rounded-lg px-4 py-3 text-sm border"></div>
+    <div id="statusBanner" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></div>
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+    <section class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
         <p class="text-xs text-slate-400">Total Produk</p>
-        <p id="kpiTotal" class="text-2xl font-bold mt-1">0</p>
+        <p id="kpiTotal" class="mt-1 text-2xl font-bold text-white">0</p>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
         <p class="text-xs text-slate-400">Total Terjual</p>
-        <p id="kpiSold" class="text-2xl font-bold mt-1 text-emerald-400">0</p>
+        <p id="kpiSold" class="mt-1 text-2xl font-bold text-emerald-400">0</p>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
         <p class="text-xs text-slate-400">Rata-rata Harga</p>
-        <p id="kpiAvgPrice" class="text-2xl font-bold mt-1 text-amber-400">Rp0</p>
+        <p id="kpiAvgPrice" class="mt-1 text-2xl font-bold text-amber-400">Rp0</p>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
         <p class="text-xs text-slate-400">Rata-rata Komisi</p>
-        <p id="kpiAvgComm" class="text-2xl font-bold mt-1 text-sky-400">0%</p>
+        <p id="kpiAvgComm" class="mt-1 text-2xl font-bold text-sky-400">0%</p>
       </div>
     </section>
 
-    <!-- Filter Controls -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+    <!-- Filter & Search -->
+    <section class="mb-6 grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 md:grid-cols-3">
       <input
         id="searchInput"
         type="text"
         placeholder="Cari nama produk..."
-        class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-orange-500"
+        class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-orange-500 focus:outline-none"
       />
       <select
         id="sortSelect"
-        class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-500"
+        class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
       >
         <option value="sold_desc">Urutkan: Terjual Terbanyak</option>
-        <option value="comm_desc">Urutkan: Komisi Tertinggi</option>
         <option value="price_asc">Urutkan: Harga Termurah</option>
         <option value="price_desc">Urutkan: Harga Termahal</option>
-        <option value="updated_desc">Urutkan: Terbaru Disimpan</option>
+        <option value="comm_desc">Urutkan: Komisi Tertinggi</option>
       </select>
       <input
         id="minSoldInput"
         type="number"
         min="0"
         placeholder="Min. terjual (mis: 100)"
-        class="bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-orange-500"
+        class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-orange-500 focus:outline-none"
       />
     </section>
 
     <!-- Product Grid -->
-    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden text-center py-12 bg-slate-900 border border-dashed border-slate-700 rounded-xl">
-      <p class="text-slate-300 font-medium">Belum ada produk yang tampil.</p>
-      <p class="text-xs text-slate-400 mt-1">Scan halaman Shopee lewat ekstensi Chrome kamu, lalu klik Muat Ulang Data.</p>
-    </div>
-
+    <section id="productGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></section>
   </main>
 
   <!-- Modal Kalkulator Margin -->
-  <div id="calcModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h2 class="text-base font-bold">Kalkulator Margin Seller</h2>
-          <p id="calcProductTitle" class="text-xs text-slate-400 line-clamp-2 mt-0.5"></p>
-        </div>
-        <button id="closeModalBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+  <div id="marginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-semibold text-white">Kalkulator Margin Produk</h3>
+        <button id="closeMarginModal" type="button" class="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">Tutup</button>
       </div>
-
-      <div class="space-y-3 text-sm">
+      <p id="marginProductTitle" class="mt-3 line-clamp-2 text-sm font-medium text-orange-400"></p>
+      <div class="mt-4 space-y-3 text-sm">
         <div>
           <label class="text-xs text-slate-400">Harga Jual (Rp)</label>
-          <input id="calcSellPrice" type="number" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          <input id="mPrice" type="number" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none" />
         </div>
         <div>
-          <label class="text-xs text-slate-400">Modal / HPP Produk (Rp)</label>
-          <input id="calcHpp" type="number" value="0" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          <label class="text-xs text-slate-400">Modal / HPP (Rp)</label>
+          <input id="mHpp" type="number" value="0" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-xs text-slate-400">Biaya Admin Shopee (%)</label>
-            <input id="calcAdminPct" type="number" step="0.1" value="8" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            <label class="text-xs text-slate-400">Biaya Admin/Layanan (%)</label>
+            <input id="mAdmin" type="number" step="0.1" value="8" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">Komisi Affiliate (%)</label>
-            <input id="calcAffPct" type="number" step="0.1" value="5" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            <label class="text-xs text-slate-400">Iklan / Promo (%)</label>
+            <input id="mAds" type="number" step="0.1" value="5" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3">
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>Total Potongan Fee</span>
+            <span id="mTotalFee">Rp0</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between">
+            <span class="font-medium text-slate-200">Estimasi Laba Bersih</span>
+            <span id="mProfit" class="text-lg font-bold text-emerald-400">Rp0</span>
+          </div>
+          <div class="mt-1 flex justify-between text-xs text-slate-400">
+            <span>Margin Bersih</span>
+            <span id="mMarginPct">0%</span>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-sm">
-        <div class="flex justify-between"><span class="text-slate-400">Potongan Admin + Affiliate</span><span id="calcFees" class="text-rose-400">Rp0</span></div>
-        <div class="flex justify-between font-bold text-base pt-1 border-t border-slate-800">
-          <span>Estimasi Untung Bersih</span>
-          <span id="calcProfit" class="text-emerald-400">Rp0</span>
+  <!-- Modal AI Hook Generator -->
+  <div id="hookModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="w-full max-w-xl rounded-xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="pr-3">
+          <h3 id="hookModalTitle" class="line-clamp-1 text-base font-semibold text-orange-400">AI Hook & Script (30 Detik)</h3>
+          <p id="hookModalMeta" class="text-xs text-slate-400"></p>
         </div>
-        <div class="flex justify-between text-xs"><span class="text-slate-400">Margin Bersih</span><span id="calcMarginPct">0%</span></div>
+        <button id="closeHookModal" type="button" class="rounded-lg px-2.5 py-1 text-sm text-slate-300 hover:bg-slate-800">Tutup</button>
+      </div>
+      <div id="hookModalBody" class="mt-4 max-h-[60vh] overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-4 text-sm leading-relaxed text-slate-200">
+        Memuat...
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="copyHookBtn" type="button" class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-500">
+          Salin Hasil
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://qwszdpsbqbuczbuvqnvb.supabase.co"
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF3c3pkcHNicWJ1Y3pidXZxbnZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2OTQ4ODEsImV4cCI6MjExNDI3MDg4MX0.2W5rNxYPF-Ax9VvT7iv6cVtlrOckxadiWAXSb1qctwY";
+    // GANTI DENGAN URL & ANON KEY SUPABASE KAMU (WAJIB DIAPIT TANDA KUTIP)
+    const SUPABASE_URL = "https://GANTI_DENGAN_PROJECT_ID.supabase.co";
+    const SUPABASE_KEY = "GANTI_DENGAN_ANON_KEY_KAMU";
 
     let allProducts = [];
 
-    const fmtRp = (n) => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
-    const fmtNum = (n) => Math.round(Number(n) || 0).toLocaleString("id-ID");
+    const fmtRp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
 
-    function showBanner(msg, type = "info") {
+    function showBanner(msg, type = "error") {
       const el = document.getElementById("statusBanner");
-      el.className = "rounded-lg px-4 py-3 text-sm border " + (
-        type === "error"
-          ? "bg-rose-950/60 border-rose-800 text-rose-200"
-          : "bg-slate-900 border-slate-700 text-slate-200"
-      );
       el.textContent = msg;
-      el.classList.remove("hidden");
+      el.className =
+        "mb-4 rounded-xl border px-4 py-3 text-sm " +
+        (type === "error"
+          ? "border-red-500/40 bg-red-500/10 text-red-300"
+          : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300");
     }
 
     async function loadProducts() {
@@ -160,10 +177,17 @@
       btn.textContent = "Memuat...";
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/shopee_insights?select=*&order=sold_count.desc&limit=500`, {
+        const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+        const params = new URLSearchParams({
+          select: "*",
+          order: "sold_count.desc",
+          limit: "500"
+        });
+
+        const res = await fetch(`${cleanUrl}/rest/v1/shopee_insights?${params.toString()}`, {
           headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`
+            apikey: SUPABASE_KEY.trim(),
+            Authorization: `Bearer ${SUPABASE_KEY.trim()}`
           }
         });
 
@@ -182,138 +206,198 @@
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
-      const minSold = parseInt(document.getElementById("minSoldInput").value || "0", 10);
+      const minSold = parseInt(document.getElementById("minSoldInput").value || "0", 10) || 0;
 
       let list = allProducts.filter((p) => {
         const matchQ = !q || (p.title || "").toLowerCase().includes(q);
-        const matchSold = (Number(p.sold_count) || 0) >= minSold;
+        const matchSold = (p.sold_count || 0) >= minSold;
         return matchQ && matchSold;
       });
 
       list.sort((a, b) => {
-        if (sort === "sold_desc") return (b.sold_count || 0) - (a.sold_count || 0);
-        if (sort === "comm_desc") return (b.commission_rate || 0) - (a.commission_rate || 0);
         if (sort === "price_asc") return (a.price || 0) - (b.price || 0);
         if (sort === "price_desc") return (b.price || 0) - (a.price || 0);
-        return new Date(b.updated_at) - new Date(a.updated_at);
+        if (sort === "comm_desc") return (b.commission_rate || 0) - (a.commission_rate || 0);
+        return (b.sold_count || 0) - (a.sold_count || 0);
       });
 
-      // KPI Update
-      document.getElementById("kpiTotal").textContent = fmtNum(list.length);
-      const totalSold = list.reduce((s, p) => s + (Number(p.sold_count) || 0), 0);
-      const avgPrice = list.length ? list.reduce((s, p) => s + (Number(p.price) || 0), 0) / list.length : 0;
-      const avgComm = list.length ? list.reduce((s, p) => s + (Number(p.commission_rate) || 0), 0) / list.length : 0;
+      // KPI
+      const total = list.length;
+      const sumSold = list.reduce((s, p) => s + Number(p.sold_count || 0), 0);
+      const avgPrice = total ? Math.round(list.reduce((s, p) => s + Number(p.price || 0), 0) / total) : 0;
+      const avgComm = total ? (list.reduce((s, p) => s + Number(p.commission_rate || 0), 0) / total).toFixed(1) : "0";
 
-      document.getElementById("kpiSold").textContent = fmtNum(totalSold);
+      document.getElementById("kpiTotal").textContent = fmtNum(total);
+      document.getElementById("kpiSold").textContent = fmtNum(sumSold);
       document.getElementById("kpiAvgPrice").textContent = fmtRp(avgPrice);
-      document.getElementById("kpiAvgComm").textContent = avgComm.toFixed(1) + "%";
+      document.getElementById("kpiAvgComm").textContent = `${avgComm}%`;
 
       const grid = document.getElementById("productGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (list.length === 0) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-sm text-slate-400">Belum ada produk yang cocok dengan filter.</div>`;
         return;
       }
 
-      empty.classList.add("hidden");
-      grid.innerHTML = list.map((p) => {
-        const estKomisi = (Number(p.price) || 0) * ((Number(p.commission_rate) || 0) / 100);
-        const safeTitle = (p.title || "Produk").replace(/"/g, "&quot;");
-        return `
-          <article class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
-            <div class="flex gap-3 p-3.5">
-              <img src="${p.image_url || ""}" alt="" class="w-20 h-20 rounded-lg object-cover bg-slate-800 shrink-0" onerror="this.style.visibility='hidden'" />
-              <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-medium line-clamp-2 leading-snug">${p.title || "Produk Shopee"}</h3>
-                <p class="text-orange-400 font-bold text-base mt-1">${fmtRp(p.price)}</p>
-                <div class="flex flex-wrap gap-2 mt-1.5 text-xs">
-                  <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60">
-                    ${fmtNum(p.sold_count)} terjual
-                  </span>
-                  <span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800/60">
-                    Komisi ${Number(p.commission_rate || 0).toFixed(1)}% (${fmtRp(estKomisi)})
-                  </span>
+      grid.innerHTML = list
+        .map((item) => {
+          const commRp = Math.round((Number(item.price || 0) * Number(item.commission_rate || 0)) / 100);
+          const safeUrl = item.product_url || "https://shopee.co.id";
+          const imgHtml = item.image_url
+            ? `<img src="${item.image_url}" alt="" class="h-20 w-20 flex-shrink-0 rounded-lg object-cover bg-slate-800" loading="lazy" />`
+            : `<div class="h-20 w-20 flex-shrink-0 rounded-lg bg-slate-800"></div>`;
+
+          return `
+            <article class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900 p-4 transition hover:border-slate-700">
+              <div class="flex gap-3">
+                ${imgHtml}
+                <div class="min-w-0 flex-1">
+                  <h2 class="line-clamp-2 text-sm font-semibold text-white">${item.title || "Produk Shopee"}</h2>
+                  <p class="mt-1 text-base font-bold text-orange-400">${fmtRp(item.price)}</p>
+                  <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                    <span class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-emerald-300">${fmtNum(item.sold_count)} terjual</span>
+                    <span class="rounded-md bg-sky-500/15 px-2 py-0.5 text-sky-300">Komisi ${item.commission_rate || 0}% (${fmtRp(commRp)})</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="mt-auto border-t border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 bg-slate-950/40">
-              <a href="${p.product_url || "#"}" target="_blank" rel="noopener noreferrer"
-                 class="text-xs font-medium text-orange-400 hover:underline">
-                Buka Produk
-              </a>
-              <button
-                onclick="openCalc('${safeTitle}', ${Number(p.price) || 0}, ${Number(p.commission_rate) || 0})"
-                class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-                Hitung Margin
-              </button>
-            </div>
-          </article>
-        `;
-      }).join("");
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-orange-400 hover:underline">
+                  Buka Produk
+                </a>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    onclick="openHookModal('${item.product_id}')"
+                    class="rounded-lg border border-orange-500/50 bg-orange-500/10 px-2.5 py-1.5 text-xs font-medium text-orange-300 hover:bg-orange-500/20"
+                  >
+                    Buat Hook AI
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openMarginModal('${item.product_id}')"
+                    class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  >
+                    Hitung Margin
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
     }
 
-    // Modal Kalkulator
-    function openCalc(title, price, commRate) {
-      document.getElementById("calcProductTitle").textContent = title;
-      document.getElementById("calcSellPrice").value = price;
-      document.getElementById("calcAffPct").value = commRate > 0 ? commRate : 5;
-      document.getElementById("calcHpp").value = Math.round(price * 0.55);
-      document.getElementById("calcModal").classList.remove("hidden");
-      updateCalc();
+    // Margin Modal
+    function calcMargin() {
+      const price = Number(document.getElementById("mPrice").value || 0);
+      const hpp = Number(document.getElementById("mHpp").value || 0);
+      const adminPct = Number(document.getElementById("mAdmin").value || 0);
+      const adsPct = Number(document.getElementById("mAds").value || 0);
+
+      const fee = Math.round((price * (adminPct + adsPct)) / 100);
+      const profit = price - hpp - fee;
+      const marginPct = price > 0 ? ((profit / price) * 100).toFixed(1) : "0";
+
+      document.getElementById("mTotalFee").textContent = fmtRp(fee);
+      document.getElementById("mProfit").textContent = fmtRp(profit);
+      document.getElementById("mProfit").className =
+        "text-lg font-bold " + (profit >= 0 ? "text-emerald-400" : "text-red-400");
+      document.getElementById("mMarginPct").textContent = `${marginPct}%`;
     }
 
-    function updateCalc() {
-      const sell = Number(document.getElementById("calcSellPrice").value) || 0;
-      const hpp = Number(document.getElementById("calcHpp").value) || 0;
-      const adminPct = Number(document.getElementById("calcAdminPct").value) || 0;
-      const affPct = Number(document.getElementById("calcAffPct").value) || 0;
-
-      const fees = sell * ((adminPct + affPct) / 100);
-      const profit = sell - hpp - fees;
-      const marginPct = sell > 0 ? (profit / sell) * 100 : 0;
-
-      document.getElementById("calcFees").textContent = fmtRp(fees);
-      const profitEl = document.getElementById("calcProfit");
-      profitEl.textContent = fmtRp(profit);
-      profitEl.className = profit >= 0 ? "text-emerald-400" : "text-rose-400";
-      document.getElementById("calcMarginPct").textContent = marginPct.toFixed(1) + "%";
+    function openMarginModal(productId) {
+      const item = allProducts.find((p) => String(p.product_id) === String(productId));
+      if (!item) return;
+      document.getElementById("marginProductTitle").textContent = item.title || "Produk Shopee";
+      document.getElementById("mPrice").value = Number(item.price || 0);
+      document.getElementById("mHpp").value = 0;
+      calcMargin();
+      const modal = document.getElementById("marginModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     }
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("calcModal").classList.add("hidden");
-    });
-    ["calcSellPrice", "calcHpp", "calcAdminPct", "calcAffPct"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", updateCalc);
-    });
-    ["searchInput", "sortSelect", "minSoldInput"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", render);
-    });
+    function closeMarginModal() {
+      const modal = document.getElementById("marginModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // AI Hook Modal
+    async function openHookModal(productId) {
+      const item = allProducts.find((p) => String(p.product_id) === String(productId));
+      if (!item) return;
+
+      const modal = document.getElementById("hookModal");
+      document.getElementById("hookModalTitle").textContent = item.title || "AI Hook & Script";
+      document.getElementById("hookModalMeta").textContent = `${fmtRp(item.price)} • ${fmtNum(item.sold_count)} terjual • Komisi ${item.commission_rate || 0}%`;
+      const bodyEl = document.getElementById("hookModalBody");
+      bodyEl.textContent = "Sedang meracik hook & script 30 detik dengan Gemini...";
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      try {
+        const res = await fetch("/api/generate-hook", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: item.title,
+            price: item.price,
+            sold_count: item.sold_count,
+            commission_rate: item.commission_rate
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        bodyEl.textContent = data.result || "Tidak ada hasil.";
+      } catch (err) {
+        bodyEl.textContent = "Gagal membuat hook AI: " + err.message;
+      }
+    }
+
+    function closeHookModal() {
+      const modal = document.getElementById("hookModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Event Listeners
     document.getElementById("refreshBtn").addEventListener("click", loadProducts);
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("sortSelect").addEventListener("change", render);
+    document.getElementById("minSoldInput").addEventListener("input", render);
 
+    ["mPrice", "mHpp", "mAdmin", "mAds"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", calcMargin);
+    });
+    document.getElementById("closeMarginModal").addEventListener("click", closeMarginModal);
+    document.getElementById("marginModal").addEventListener("click", (e) => {
+      if (e.target.id === "marginModal") closeMarginModal();
+    });
+
+    document.getElementById("closeHookModal").addEventListener("click", closeHookModal);
+    document.getElementById("hookModal").addEventListener("click", (e) => {
+      if (e.target.id === "hookModal") closeHookModal();
+    });
+    document.getElementById("copyHookBtn").addEventListener("click", async () => {
+      const text = document.getElementById("hookModalBody").textContent || "";
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyHookBtn");
+      const old = btn.textContent;
+      btn.textContent = "Tersalin!";
+      setTimeout(() => (btn.textContent = old), 1500);
+    });
+
+    // Register Service Worker (PWA)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    // Initial Load
     loadProducts();
   </script>
-  <div id="hookModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-  <div class="w-full max-w-xl rounded-xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-2xl">
-    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-      <div>
-        <h3 id="hookModalTitle" class="text-base font-semibold text-orange-400">AI Hook & Script (30 Detik)</h3>
-        <p id="hookModalMeta" class="text-xs text-slate-400"></p>
-      </div>
-      <button id="closeHookModal" type="button" class="rounded-lg px-2.5 py-1 text-sm text-slate-300 hover:bg-slate-800">Tutup</button>
-    </div>
-
-    <div id="hookModalBody" class="mt-4 max-h-[60vh] overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-4 text-sm leading-relaxed text-slate-200">
-      Memuat...
-    </div>
-
-    <div class="mt-4 flex justify-end gap-2">
-      <button id="copyHookBtn" type="button" class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-500">
-        Salin Hasil
-      </button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
