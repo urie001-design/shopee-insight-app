@@ -1,0 +1,109 @@
+const SUPABASE_URL = "YOUR_SUPABASE_URL"; // Contoh: https://xyz.supabase.co
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+document.getElementById("scanBtn").addEventListener("click", async () => {
+  const statusEl = document.getElementById("status");
+  const btn = document.getElementById("scanBtn");
+  btn.disabled = true;
+  statusEl.textContent = "Membaca produk di halaman...";
+
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: scrapeShopeeProducts
+    });
+
+    const items = results[0]?.result || [];
+    if (items.length === 0) {
+      statusEl.textContent = "Tidak ada produk terbaca. Pastikan di halaman pencarian/kategori Shopee & sudah di-scroll.";
+      btn.disabled = false;
+      return;
+    }
+
+    const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+    statusEl.textContent = `Ditemukan ${items.length} produk. Mengirim ke Supabase...`;
+
+    const res = await fetch(`${cleanUrl}/rest/v1/shopee_insights?on_conflict=product_id`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY.trim(),
+        "Authorization": `Bearer ${SUPABASE_KEY.trim()}`,
+        "Prefer": "resolution=merge-duplicates"
+      },
+      body: JSON.stringify(items)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Supabase error: ${res.status} - ${errText}`);
+    }
+
+    statusEl.textContent = `Sukses! ${items.length} produk tersimpan/terupdate.`;
+  } catch (err) {
+    statusEl.textContent = "Gagal: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function scrapeShopeeProducts() {
+  const parseSold = (text) => {
+    if (!text) return 0;
+    const match = text.toLowerCase().match(/([\d.,]+)\s*(rb|jt)?\s*terjual/);
+    if (!match) return 0;
+    let num = parseFloat(match[1].replace(/\./g, "").replace(",", "."));
+    if (match[2] === "rb") num *= 1000;
+    if (match[2] === "jt") num *= 1000000;
+    return Math.round(num);
+  };
+
+  const parsePrice = (text) => {
+    if (!text) return 0;
+    const digits = text.replace(/[^\d]/g, "");
+    return digits ? parseInt(digits, 10) : 0;
+  };
+
+  const parseComm = (text) => {
+    if (!text) return 0;
+    const m = text.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    return m ? parseFloat(m[1].replace(",", ".")) : 0;
+  };
+
+  const links = document.querySelectorAll('a[href*="-i."]');
+  const map = new Map();
+
+  links.forEach((a) => {
+    const href = a.href.split("?")[0];
+    const idMatch = href.match(/-i\.(\d+\.\d+)/);
+    if (!idMatch) return;
+
+    const product_id = idMatch[1];
+    if (map.has(product_id)) return;
+
+    const container = a.closest("[data-sqe='item']") || a.parentElement || a;
+    const fullText = (container.innerText || a.innerText || "");
+    const lines = fullText.split("\n").map((s) => s.trim()).filter(Boolean);
+
+    const title = lines.find((l) => l.length > 12 && !l.startsWith("Rp") && !l.toLowerCase().includes("terjual")) || "Produk Shopee";
+    const priceLine = lines.find((l) => l.includes("Rp")) || "";
+    const soldLine = lines.find((l) => l.toLowerCase().includes("terjual")) || "";
+    const commLine = lines.find((l) => l.toLowerCase().includes("komisi") || (l.includes("%") && l.toLowerCase().includes("rp") === false)) || "";
+    const img = container.querySelector("img") || a.querySelector("img");
+
+    map.set(product_id, {
+      product_id,
+      title,
+      price: parsePrice(priceLine),
+      sold_count: parseSold(soldLine),
+      commission_rate: parseComm(commLine),
+      product_url: href,
+      image_url: img && img.src && !img.src.startsWith("data:") ? img.src : "",
+      updated_at: new Date().toISOString()
+    });
+  });
+
+  return Array.from(map.values());
+}
