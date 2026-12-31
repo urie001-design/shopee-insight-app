@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.shopee_insight_app.twa",
+        "sha256_cert_fingerprints": ["55:02:D5:9B:C7:A4:01:60:AC:7E:6E:AF:B7:80:A8:6F:F2:05:A9:77:37:54:89:8A:A2:12:F7:CF:44:E4:5F:0D"]
+      }
+    }]
