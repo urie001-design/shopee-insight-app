@@ -60,6 +60,25 @@ function scrapeShopeeProducts() {
     return Math.round(num);
   };
 
+  function parseShopeePrice(text) {
+  const raw = String(text || "").replace(/\s+/g, " ").trim();
+  // Ambil angka pertama setelah "Rp" (untuk rentang "Rp750 - Rp1.610" -> 750)
+  const match = raw.match(/Rp\s*([\d.]+)/i);
+  if (!match) return 0;
+  return Number(match[1].replace(/\./g, "")) || 0;
+}
+
+function parseShopeeSold(text) {
+  const s = String(text || "").toLowerCase().replace(",", ".").trim();
+  const m = s.match(/([\d.]+)\s*(rb|k|jt)?\s*\+?/i);
+  if (!m) return 0;
+  const num = parseFloat(m[1]);
+  if (Number.isNaN(num)) return 0;
+  const unit = (m[2] || "").toLowerCase();
+  if (unit === "jt") return Math.round(num * 1_000_000);
+  if (unit === "rb" || unit === "k") return Math.round(num * 1_000);
+  return Math.round(num);
+}
   const parsePrice = (text) => {
     if (!text) return 0;
     const digits = text.replace(/[^\d]/g, "");
