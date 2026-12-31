@@ -13,52 +13,51 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Judul produk wajib diisi" });
   }
 
-  const prompt = `Kamu adalah copywriter affiliate Shopee Indonesia.
+  const prompt = `Kamu adalah copywriter Shopee Video & Affiliate Indonesia.
 Buatkan ide konten video pendek (durasi minimal 30 detik, gaya POV/faceless) untuk produk berikut:
 - Produk: ${title}
 - Harga: Rp${Number(price || 0).toLocaleString("id-ID")}
 - Terjual: ${Number(sold_count || 0).toLocaleString("id-ID")}
 - Komisi: ${commission_rate || 0}%
 
+Aturan wajib:
+- Fokus khusus Shopee Video; jangan menyebut TikTok, IG, atau link bio.
+- Semua CTA wajib mengarahkan penonton ke keranjang di kiri bawah layar.
+
 Output ringkas dan siap pakai:
-1. 3 Hook Pembuka (3 detik pertama)
-2. Alur Script 30 Detik (Hook -> Masalah/Demo -> Keunggulan -> CTA keranjang)
-3. 1 Caption Singkat + 5 Tagar Relevan`;
+1. 3 Hook Pembuka (3 detik pertama) yang bikin penasaran
+2. Alur Script 30 Detik (Hook -> Masalah/Demo -> Keunggulan -> CTA klik keranjang kiri bawah)
+3. 1 Caption Singkat (akhiri ajakan cek keranjang kiri bawah) + 5 Tagar Shopee Relevan`;
 
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
-  let lastError = "Timeout atau gagal memanggil Gemini API";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
 
-  for (const model of models) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-
-    try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
-          })
-        }
-      );
-
-      const data = await response.json();
-      if (response.ok) {
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada hasil.";
-        return res.status(200).json({ result: text, model });
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
       }
+    );
 
-      lastError = data.error?.message || `HTTP ${response.status}`;
-      if (response.status === 429) break;
-    } catch (err) {
-      lastError = err.name === "AbortError" ? `Timeout pada model ${model}` : err.message;
-    } finally {
-      clearTimeout(timer);
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data.error?.message || "Gagal memanggil Gemini API"
+      });
     }
-  }
 
-  return res.status(504).json({ error: lastError });
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada hasil.";
+    return res.status(200).json({ result: text, model: "gemini-3.5-flash-lite" });
+  } catch (err) {
+    const msg = err.name === "AbortError" ? "Timeout memanggil Gemini API" : err.message;
+    return res.status(504).json({ error: msg });
+  } finally {
+    clearTimeout(timer);
+  }
 }
