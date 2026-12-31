@@ -184,26 +184,45 @@
     }
 
     async function loadProducts() {
-      const btn = document.getElementById("refreshBtn");
-      btn.disabled = true;
-      btn.textContent = "Memuat...";
-      try {
-        const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
-        const params = new URLSearchParams({ select: "*", order: "sold_count.desc", limit: "500" });
-        const res = await fetch(`${cleanUrl}/rest/v1/shopee_insights?${params.toString()}`, {
-          headers: { apikey: SUPABASE_KEY.trim(), Authorization: `Bearer ${SUPABASE_KEY.trim()}` }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-        allProducts = await res.json();
-        document.getElementById("statusBanner").classList.add("hidden");
-        render();
-      } catch (err) {
-        showBanner("Gagal mengambil data Supabase: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Muat Ulang Data";
-      }
+  const btn = document.getElementById("refreshBtn");
+  btn.disabled = true;
+  btn.textContent = "Memuat...";
+  try {
+    const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+    const headers = {
+      apikey: SUPABASE_KEY.trim(),
+      Authorization: `Bearer ${SUPABASE_KEY.trim()}`
+    };
+
+    const pageSize = 1000;
+    let offset = 0;
+    const rows = [];
+
+    while (true) {
+      const params = new URLSearchParams({
+        select: "*",
+        order: "sold_count.desc",
+        limit: String(pageSize),
+        offset: String(offset)
+      });
+      const res = await fetch(`${cleanUrl}/rest/v1/shopee_insights?${params.toString()}`, { headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+      const batch = await res.json();
+      rows.push(...batch);
+      if (batch.length < pageSize) break;
+      offset += pageSize;
     }
+
+    allProducts = rows;
+    document.getElementById("statusBanner").classList.add("hidden");
+    render();
+  } catch (err) {
+    showBanner("Gagal mengambil data Supabase: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Muat Ulang Data";
+  }
+}
 
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
