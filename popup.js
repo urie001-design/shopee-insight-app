@@ -1,5 +1,5 @@
-const SUPABASE_URL = "YOUR_SUPABASE_URL"; // Contoh: https://xyz.supabase.co
-const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://qwszdpsbqbuczbuvqnvb.supabase.co"
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF3c3pkcHNicWJ1Y3pidXZxbnZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2OTQ4ODEsImV4cCI6MjExNDI3MDg4MX0.2W5rNxYPF-Ax9VvT7iv6cVtlrOckxadiWAXSb1qctwY";
 
 document.getElementById("scanBtn").addEventListener("click", async () => {
   const statusEl = document.getElementById("status");
