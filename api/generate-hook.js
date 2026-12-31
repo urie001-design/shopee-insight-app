@@ -22,28 +22,35 @@ Buatkan ide konten video pendek (durasi minimal 30 detik, gaya POV/faceless) unt
 - Komisi: ${commission_rate || 0}%
 
 Berikan output ringkas dan siap pakai:
-1. **3 Hook Pembuka (3 detik pertama)** yang bikin penasaran
-2. **Alur Script 30 Detik** (Hook → Masalah/Demo → Keunggulan → CTA keranjang)
-3. **1 Caption Singkat + 5 Tagar Relevan**`;
+1. 3 Hook Pembuka (3 detik pertama) yang bikin penasaran
+2. Alur Script 30 Detik (Hook -> Masalah/Demo -> Keunggulan -> CTA keranjang)
+3. 1 Caption Singkat + 5 Tagar Relevan`;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
+    const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+    let lastError = "Gagal memanggil Gemini API";
+
+    for (const model of models) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      const data = await response.json();
+      if (response.ok) {
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada hasil.";
+        return res.status(200).json({ result: text, model });
       }
-    );
 
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || "Gagal memanggil Gemini API" });
+      lastError = data.error?.message || `HTTP ${response.status}`;
     }
 
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada hasil.";
-    return res.status(200).json({ result: text });
+    return res.status(502).json({ error: lastError });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
